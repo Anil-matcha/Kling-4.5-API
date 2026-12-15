@@ -25,11 +25,11 @@ Yes. Kling 4.5 Preview is live on Muapi.
 | Workflow | Endpoint | Fields |
 | --- | --- | --- |
 | Text to video | `POST /api/v1/kling-4.5-text-to-video` | `prompt` (required), `duration` (3-45, default 10), `resolution` (`480p`/`1080p`, default `1080p`), `aspect_ratio` (`auto`/`16:9`/`9:16`/`1:1`/`4:3`/`3:4`/`21:9`, default `16:9`) |
-| Image to video | `POST /api/v1/kling-4.5-image-to-video` | `start_image_url` and/or `end_image_url` (at least one), optional `prompt`, `duration`, `resolution` |
-| Draft to video | `POST /api/v1/kling-4.5-draft-to-video` | `request_id` of a completed 480p generation from your account |
+| Image to video | `POST /api/v1/kling-4.5-image-to-video` | `start_image_url` (required), optional `end_image_url`, optional `prompt`, `duration`, `resolution` |
+| Draft to video | `POST /api/v1/kling-4.5-draft-to-video` | `request_id` of a completed 480p generation from your account (under 14 days old); renders that exact video at 1080p, keeping its motion, audio, duration and aspect ratio |
 | Poll result | `GET /api/v1/predictions/{request_id}/result` | path `request_id` |
 
-All requests use the `x-api-key` header. In image-to-video prompts, `@image_1` is the start frame and `@image_2` the end frame. Start and end images must be at least 300 px per side, up to 30 MB, with an aspect ratio between 2:5 and 5:2.
+All requests use the `x-api-key` header. In image-to-video prompts, `@image_1` is the start frame and `@image_2` the end frame. The start image is required and must be a publicly accessible URL; the end image is optional.
 
 **Pricing (per second of requested duration):** `$0.066` at 480p (Draft Mode), `$0.246` at 1080p. Converting a draft with draft-to-video costs `$0.246` per second of the draft's duration. A 10 second 1080p clip costs `$2.46`; a 10 second draft costs `$0.66`. Confirm current rates on [muapi.ai/kling-4.5](https://muapi.ai/kling-4.5).
 

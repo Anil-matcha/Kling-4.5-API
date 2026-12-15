@@ -87,3 +87,8 @@ def test_kling_45_validates_duration_and_resolution():
         api.text_to_video("x", duration=60)
     with pytest.raises(ValueError):
         api.text_to_video("x", resolution="720p")
+
+
+def test_kling_45_image_to_video_rejects_end_frame_only():
+    with pytest.raises(ValueError):
+        Kling45API(api_key="k").image_to_video(end_image_url="https://x/b.jpg")

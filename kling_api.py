@@ -113,10 +113,10 @@ class Kling45API(KlingAPI):
     def image_to_video(self, prompt: Optional[str] = None, *, start_image_url: Optional[str] = None,  # type: ignore[override]
                        end_image_url: Optional[str] = None, duration: int = 10,
                        resolution: str = "1080p") -> Dict[str, Any]:
-        """Animate a start frame, an end frame or both. In the prompt, @image_1 is the start frame
+        """Animate a start frame (required), with an optional end frame. In the prompt, @image_1 is the start frame
         and @image_2 the end frame."""
-        if not start_image_url and not end_image_url:
-            raise ValueError("Provide start_image_url, end_image_url or both.")
+        if not start_image_url:
+            raise ValueError("start_image_url is required (end_image_url is optional).")
         self._check(duration, resolution)
         return self._submit("kling-4.5-image-to-video", self._payload(
             prompt, start_image_url=start_image_url, end_image_url=end_image_url,
