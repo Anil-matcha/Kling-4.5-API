@@ -1,8 +1,8 @@
-"""Python client for Kling video endpoints on Muapi.
+"""Python clients for Kling video endpoints on Muapi.
 
-Defaults to the live Kling 4.0 endpoints. Kling 4.5 Preview is in early access at Kling AI
-and Muapi has no Kling 4.5 endpoint. Slugs are built as "<KLING_MODEL>-text-to-video"
-etc.; whether Kling 4.5 would follow this naming is an unverified assumption.
+`Kling45API` targets the live Kling 4.5 Preview endpoints (text, image and draft to video).
+`KlingAPI` targets the Kling 4.0 family (text, keyframe and reference to video); slugs are
+built as "<KLING_MODEL>-text-to-video" etc.
 """
 
 import os
@@ -88,7 +88,51 @@ class KlingAPI:
         return r.json()
 
     @staticmethod
-    def _payload(prompt: str, **kwargs: Any) -> Dict[str, Any]:
-        payload: Dict[str, Any] = {"prompt": prompt}
+    def _payload(prompt: Optional[str], **kwargs: Any) -> Dict[str, Any]:
+        payload: Dict[str, Any] = {"prompt": prompt} if prompt is not None else {}
         payload.update({k: v for k, v in kwargs.items() if v is not None})
         return payload
+
+
+class Kling45API(KlingAPI):
+    """Kling 4.5 Preview: kling-4.5-text-to-video, kling-4.5-image-to-video, kling-4.5-draft-to-video.
+
+    Pricing per output second: $0.066 at 480p (Draft Mode), $0.246 at 1080p. Duration is 3-45 seconds.
+    """
+
+    def __init__(self, api_key: Optional[str] = None, base_url: str = "https://api.muapi.ai/api/v1"):
+        super().__init__(api_key=api_key, model="kling-4.5", base_url=base_url)
+
+    def text_to_video(self, prompt: str, *, duration: int = 10, resolution: str = "1080p",  # type: ignore[override]
+                      aspect_ratio: str = "16:9") -> Dict[str, Any]:
+        """aspect_ratio: auto, 16:9, 9:16, 1:1, 4:3, 3:4 or 21:9. resolution 480p creates a draft."""
+        self._check(duration, resolution)
+        return self._submit("kling-4.5-text-to-video", self._payload(
+            prompt, duration=duration, resolution=resolution, aspect_ratio=aspect_ratio))
+
+    def image_to_video(self, prompt: Optional[str] = None, *, start_image_url: Optional[str] = None,  # type: ignore[override]
+                       end_image_url: Optional[str] = None, duration: int = 10,
+                       resolution: str = "1080p") -> Dict[str, Any]:
+        """Animate a start frame, an end frame or both. In the prompt, @image_1 is the start frame
+        and @image_2 the end frame."""
+        if not start_image_url and not end_image_url:
+            raise ValueError("Provide start_image_url, end_image_url or both.")
+        self._check(duration, resolution)
+        return self._submit("kling-4.5-image-to-video", self._payload(
+            prompt, start_image_url=start_image_url, end_image_url=end_image_url,
+            duration=duration, resolution=resolution))
+
+    def draft_to_video(self, draft_request_id: str) -> Dict[str, Any]:
+        """Convert a completed 480p draft (its request_id, from your account, under 14 days old) to 1080p.
+        Billed at $0.246 per second of the draft's duration."""
+        r = requests.post(f"{self.base_url}/kling-4.5-draft-to-video", json={"request_id": draft_request_id},
+                          headers=self.headers, timeout=60)
+        r.raise_for_status()
+        return r.json()
+
+    @staticmethod
+    def _check(duration: int, resolution: str) -> None:
+        if not 3 <= duration <= 45:
+            raise ValueError("duration must be between 3 and 45 seconds.")
+        if resolution not in ("480p", "1080p"):
+            raise ValueError("resolution must be 480p (draft) or 1080p.")

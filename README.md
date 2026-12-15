@@ -1,10 +1,10 @@
-# Kling 4.5 API: Python Client and Examples (preview watch, with working Kling 4.0 endpoints via Muapi)
+# Kling 4.5 API: Python Client and Examples for Kling 4.5 Preview on Muapi
 
 [![Powered by MuAPI](https://img.shields.io/badge/Powered%20by-MuAPI-6366f1?style=flat-square)](https://muapi.ai)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/)
 
-> **Status: Kling 4.5 Preview is in early access at Kling AI and is not yet available on Muapi.** Kling AI has opened early access to a Kling 4.5 Preview model (an official release is reported as coming), but [Muapi](https://muapi.ai) has **no Kling 4.5 endpoint**. This repository does not describe Kling 4.5 specs, pricing or parameters because none exist. What works today is the live **Kling 4.0** family on Muapi. The client is built so you can switch models by changing one environment variable if and when Muapi publishes Kling 4.5 endpoints. Track the page at [muapi.ai/kling-4.5](https://muapi.ai/kling-4.5).
+> **Status: Kling 4.5 Preview is live on [Muapi](https://muapi.ai)** with three endpoints: text-to-video, image-to-video and draft-to-video. Videos run 3 to 45 seconds at 1080p, with a cheaper 480p Draft Mode you can convert to 1080p within 14 days. Kling 4.5 is a preview model, so limits and pricing may change; check [muapi.ai/kling-4.5](https://muapi.ai/kling-4.5). The Kling 4.0 endpoints are still supported by this client.
 
 ## Related Projects
 
@@ -12,15 +12,30 @@
 - [Kling-Video-API](https://github.com/Anil-matcha/Kling-Video-API): Kling video generation examples on Muapi.
 - [Open-Generative-AI](https://github.com/Anil-matcha/Open-Generative-AI): open-source studio and model hub for generative image and video.
 
-Sibling Kling 4.5 preview watch projects: [kling-4.5-comfyui](https://github.com/Anil-matcha/kling-4.5-comfyui), [kling-4.5-mcp](https://github.com/Anil-matcha/kling-4.5-mcp) and [n8n-nodes-kling-45](https://github.com/Anil-matcha/n8n-nodes-kling-45).
+Sibling Kling 4.5 projects: [kling-4.5-comfyui](https://github.com/Anil-matcha/kling-4.5-comfyui), [kling-4.5-mcp](https://github.com/Anil-matcha/kling-4.5-mcp) and [n8n-nodes-kling-45](https://github.com/Anil-matcha/n8n-nodes-kling-45).
 
 Links: [Muapi](https://muapi.ai) · [Kling 4.5 page](https://muapi.ai/kling-4.5) · [Kling 4.0 page](https://muapi.ai/kling-4) · [API keys](https://muapi.ai/access-keys)
 
 ## Is the Kling 4.5 API available?
 
-Not yet. Kling 4.5 Preview is in early access at Kling AI, and there is no Kling 4.5 endpoint on Muapi. Use [Kling 4.0](https://muapi.ai/kling-4) today.
+Yes. Kling 4.5 Preview is live on Muapi.
 
-## Live Kling endpoints on Muapi
+## Kling 4.5 Preview endpoints
+
+| Workflow | Endpoint | Fields |
+| --- | --- | --- |
+| Text to video | `POST /api/v1/kling-4.5-text-to-video` | `prompt` (required), `duration` (3-45, default 10), `resolution` (`480p`/`1080p`, default `1080p`), `aspect_ratio` (`auto`/`16:9`/`9:16`/`1:1`/`4:3`/`3:4`/`21:9`, default `16:9`) |
+| Image to video | `POST /api/v1/kling-4.5-image-to-video` | `start_image_url` and/or `end_image_url` (at least one), optional `prompt`, `duration`, `resolution` |
+| Draft to video | `POST /api/v1/kling-4.5-draft-to-video` | `request_id` of a completed 480p generation from your account |
+| Poll result | `GET /api/v1/predictions/{request_id}/result` | path `request_id` |
+
+All requests use the `x-api-key` header. In image-to-video prompts, `@image_1` is the start frame and `@image_2` the end frame. Start and end images must be at least 300 px per side, up to 30 MB, with an aspect ratio between 2:5 and 5:2.
+
+**Pricing (per second of requested duration):** `$0.066` at 480p (Draft Mode), `$0.246` at 1080p. Converting a draft with draft-to-video costs `$0.246` per second of the draft's duration. A 10 second 1080p clip costs `$2.46`; a 10 second draft costs `$0.66`. Confirm current rates on [muapi.ai/kling-4.5](https://muapi.ai/kling-4.5).
+
+**Draft Mode:** set `resolution` to `480p` to preview a prompt cheaply. When the draft completes, send its `request_id` to `kling-4.5-draft-to-video` within 14 days to get the 1080p version.
+
+## Kling 4.0 endpoints (still available)
 
 Fields below come from the Muapi model schemas for Kling 4.0.
 
@@ -47,35 +62,47 @@ export MUAPI_API_KEY="your_muapi_api_key"   # get one at https://muapi.ai/access
 ## Python
 
 ```python
-from kling_api import KlingAPI
+from kling_api import Kling45API
 
-api = KlingAPI()  # KLING_MODEL defaults to "kling-4.0"
-job = api.text_to_video("A cinematic tracking shot of a silver sports car in a rainy city at night")
+api = Kling45API()
+job = api.text_to_video("A lighthouse keeper climbs a spiral staircase at dusk, lantern in hand", duration=10)
 print(api.wait_for_completion(job["request_id"]))
+
+# Cheap 480p draft, then upgrade to 1080p
+draft = api.text_to_video("A lone astronaut walks across a red desert", duration=8, resolution="480p")
+api.wait_for_completion(draft["request_id"])
+final = api.draft_to_video(draft["request_id"])
+print(api.wait_for_completion(final["request_id"]))
 ```
 
 ```bash
 python -m examples.text_to_video
-MUAPI_INPUT_IMAGE_URL=https://example.com/a.jpg python -m examples.keyframe_to_video
-MUAPI_REFERENCE_IMAGE_URL=https://example.com/a.jpg python -m examples.reference_to_video
+MUAPI_START_IMAGE_URL=https://example.com/a.jpg python -m examples.image_to_video
+python -m examples.draft_to_video
+# Kling 4.0 (KlingAPI client)
+MUAPI_INPUT_IMAGE_URL=https://example.com/a.jpg python -m examples.kling4_keyframe_to_video
+MUAPI_REFERENCE_IMAGE_URL=https://example.com/a.jpg python -m examples.kling4_reference_to_video
 ```
 
-## Switching models with KLING_MODEL
+## Kling 4.0 with KLING_MODEL
 
-The client builds slugs as `<KLING_MODEL>-text-to-video`, `<KLING_MODEL>-keyframe-to-video` and `<KLING_MODEL>-reference-to-video`. The default is `kling-4.0`; `kling-4.0-flash` also works for text and reference (Flash has no keyframe route on Muapi today).
-
-> **Unverified assumption:** if Muapi ever publishes Kling 4.5, the slugs might be `kling-4.5-*`. That naming is a guess, not a confirmed fact. Do not set `KLING_MODEL=kling-4.5` today; the request will be rejected because no such endpoint exists. Verify the real slug on [muapi.ai/kling-4.5](https://muapi.ai/kling-4.5) first.
+The `KlingAPI` client builds slugs as `<KLING_MODEL>-text-to-video`, `<KLING_MODEL>-keyframe-to-video` and `<KLING_MODEL>-reference-to-video`. The default is `kling-4.0`; `kling-4.0-flash` also works for text and reference. `Kling45API` ignores `KLING_MODEL` and always uses the `kling-4.5-*` endpoints.
 
 ## cURL
 
 ```bash
-curl -X POST "https://api.muapi.ai/api/v1/kling-4.0-text-to-video" \
+curl -X POST "https://api.muapi.ai/api/v1/kling-4.5-text-to-video" \
   -H "x-api-key: ${MUAPI_API_KEY}" \
   -H "Content-Type: application/json" \
-  -d '{"prompt":"A lone astronaut in a field of bioluminescent flowers","aspect_ratio":"16:9","resolution":"720p","duration":5}'
+  -d '{"prompt":"A lone astronaut in a field of bioluminescent flowers","aspect_ratio":"16:9","resolution":"1080p","duration":10}'
 
-# Response: {"request_id":"REQUEST_ID"}
+# Response: {"request_id":"REQUEST_ID","status":"processing"}
 curl "https://api.muapi.ai/api/v1/predictions/REQUEST_ID/result" -H "x-api-key: ${MUAPI_API_KEY}"
+
+# Upgrade a completed 480p draft to 1080p
+curl -X POST "https://api.muapi.ai/api/v1/kling-4.5-draft-to-video" \
+  -H "x-api-key: ${MUAPI_API_KEY}" -H "Content-Type: application/json" \
+  -d '{"request_id":"DRAFT_REQUEST_ID"}'
 ```
 
 ## Node.js
@@ -94,11 +121,13 @@ The tests are mocked and make no network calls.
 
 ## FAQ
 
-**Is the Kling 4.5 API available?** Not yet. It is in early access at Kling AI and Muapi has no Kling 4.5 endpoint.
+**Is the Kling 4.5 API available?** Yes. Kling 4.5 Preview is live on Muapi with text-to-video, image-to-video and draft-to-video endpoints.
 
-**What can I use now?** Kling 4.0 text-, keyframe- and reference-to-video on Muapi.
+**How much does it cost?** $0.246 per second at 1080p and $0.066 per second at 480p Draft Mode, billed on the requested duration.
 
-**Will this repo work with Kling 4.5?** Possibly, by setting `KLING_MODEL`, but the Kling 4.5 slug and parameters are unknown until Muapi publishes them.
+**How long can a video be?** 3 to 45 seconds per request.
+
+**What is Draft Mode?** A 480p generation at a lower price. Convert it to 1080p with draft-to-video within 14 days.
 
 **Is this an official Kling SDK?** No. It is a client for Muapi's Kling endpoints.
 

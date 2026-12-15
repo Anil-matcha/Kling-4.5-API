@@ -1,6 +1,6 @@
-// Node 18+ : MUAPI_API_KEY=... [KLING_MODEL=kling-4.0] node examples/poll.js
+// Node 18+ : MUAPI_API_KEY=... [KLING_MODEL=kling-4.5] node examples/poll.js
 const BASE = "https://api.muapi.ai/api/v1";
-const MODEL = process.env.KLING_MODEL || "kling-4.0";
+const MODEL = process.env.KLING_MODEL || "kling-4.5";
 const headers = { "x-api-key": process.env.MUAPI_API_KEY, "Content-Type": "application/json" };
 
 async function main() {
@@ -10,8 +10,8 @@ async function main() {
     body: JSON.stringify({
       prompt: "A lone astronaut walking through a field of bioluminescent flowers, slow dolly in",
       aspect_ratio: "16:9",
-      resolution: "720p",
-      duration: 5,
+      resolution: "1080p",
+      duration: 10,
     }),
   });
   if (!submit.ok) throw new Error(`Submit failed: ${submit.status}`);
