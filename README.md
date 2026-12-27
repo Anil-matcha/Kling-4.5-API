@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/)
 
-> **Status: Kling 4.5 Preview is live on [Muapi](https://muapi.ai)** with three endpoints: text-to-video, image-to-video and draft-to-video. Videos run 3 to 45 seconds at 1080p, with a cheaper 480p Draft Mode you can convert to 1080p within 14 days. Kling 4.5 is a preview model, so limits and pricing may change; check [muapi.ai/kling-4.5](https://muapi.ai/kling-4.5). The Kling 4.0 endpoints are still supported by this client.
+> **Status: Kling 4.5 Preview is live on [Muapi](https://muapi.ai)** with four endpoints: text-to-video, image-to-video, reference-to-video and draft-to-video. Videos run 3 to 45 seconds at 1080p, with a cheaper 480p Draft Mode you can convert to 1080p within 7 days. Kling 4.5 is a preview model, so limits and pricing may change; check [muapi.ai/kling-4.5](https://muapi.ai/kling-4.5). The Kling 4.0 endpoints are still supported by this client.
 
 ## Related Projects
 
@@ -26,14 +26,15 @@ Yes. Kling 4.5 Preview is live on Muapi.
 | --- | --- | --- |
 | Text to video | `POST /api/v1/kling-4.5-text-to-video` | `prompt` (required), `duration` (3-45, default 10), `resolution` (`480p`/`1080p`, default `1080p`), `aspect_ratio` (`auto`/`16:9`/`9:16`/`1:1`/`4:3`/`3:4`/`21:9`, default `16:9`) |
 | Image to video | `POST /api/v1/kling-4.5-image-to-video` | `start_image_url` (required), optional `end_image_url`, optional `prompt`, `duration`, `resolution` |
-| Draft to video | `POST /api/v1/kling-4.5-draft-to-video` | `request_id` of a completed 480p generation from your account (under 14 days old); renders that exact video at 1080p, keeping its motion, audio, duration and aspect ratio |
+| Reference to video | `POST /api/v1/kling-4.5-reference-to-video` | `prompt` (required), `images_list` (1-9 image URLs, required), `duration`, `resolution`, `aspect_ratio` (default `auto`) |
+| Draft to video | `POST /api/v1/kling-4.5-draft-to-video` | `request_id` of a completed 480p generation from your account (under 7 days old); renders that exact video at 1080p, keeping its motion, audio, duration and aspect ratio |
 | Poll result | `GET /api/v1/predictions/{request_id}/result` | path `request_id` |
 
-All requests use the `x-api-key` header. In image-to-video prompts, `@image_1` is the start frame and `@image_2` the end frame. The start image is required and must be a publicly accessible URL; the end image is optional.
+All requests use the `x-api-key` header. In image-to-video prompts, `@image_1` is the start frame and `@image_2` the end frame. The start image is required and must be a publicly accessible URL; the end image is optional. In reference-to-video prompts, refer to the images by position as `@Image1`, `@Image2` and so on; they guide how characters, products and settings look and are not used as fixed frames.
 
 **Pricing (per second of requested duration):** `$0.066` at 480p (Draft Mode), `$0.246` at 1080p. Converting a draft with draft-to-video costs `$0.246` per second of the draft's duration. A 10 second 1080p clip costs `$2.46`; a 10 second draft costs `$0.66`. Confirm current rates on [muapi.ai/kling-4.5](https://muapi.ai/kling-4.5).
 
-**Draft Mode:** set `resolution` to `480p` to preview a prompt cheaply. When the draft completes, send its `request_id` to `kling-4.5-draft-to-video` within 14 days to get the 1080p version.
+**Draft Mode:** set `resolution` to `480p` to preview a prompt cheaply. When the draft completes, send its `request_id` to `kling-4.5-draft-to-video` within 7 days to get the 1080p version.
 
 ## Kling 4.0 endpoints (still available)
 
@@ -68,6 +69,10 @@ api = Kling45API()
 job = api.text_to_video("A lighthouse keeper climbs a spiral staircase at dusk, lantern in hand", duration=10)
 print(api.wait_for_completion(job["request_id"]))
 
+# Reference images guide characters, products and settings
+job = api.reference_to_video("@Image1 walks through a sunlit greenhouse", images_list=["https://example.com/character.png"])
+print(api.wait_for_completion(job["request_id"]))
+
 # Cheap 480p draft, then upgrade to 1080p
 draft = api.text_to_video("A lone astronaut walks across a red desert", duration=8, resolution="480p")
 api.wait_for_completion(draft["request_id"])
@@ -79,6 +84,7 @@ print(api.wait_for_completion(final["request_id"]))
 python -m examples.text_to_video
 MUAPI_START_IMAGE_URL=https://example.com/a.jpg python -m examples.image_to_video
 python -m examples.draft_to_video
+MUAPI_REFERENCE_IMAGE_URL=https://example.com/a.jpg python -m examples.reference_to_video
 # Kling 4.0 (KlingAPI client)
 MUAPI_INPUT_IMAGE_URL=https://example.com/a.jpg python -m examples.kling4_keyframe_to_video
 MUAPI_REFERENCE_IMAGE_URL=https://example.com/a.jpg python -m examples.kling4_reference_to_video
@@ -121,13 +127,13 @@ The tests are mocked and make no network calls.
 
 ## FAQ
 
-**Is the Kling 4.5 API available?** Yes. Kling 4.5 Preview is live on Muapi with text-to-video, image-to-video and draft-to-video endpoints.
+**Is the Kling 4.5 API available?** Yes. Kling 4.5 Preview is live on Muapi with text-to-video, image-to-video, reference-to-video and draft-to-video endpoints.
 
 **How much does it cost?** $0.246 per second at 1080p and $0.066 per second at 480p Draft Mode, billed on the requested duration.
 
 **How long can a video be?** 3 to 45 seconds per request.
 
-**What is Draft Mode?** A 480p generation at a lower price. Convert it to 1080p with draft-to-video within 14 days.
+**What is Draft Mode?** A 480p generation at a lower price. Convert it to 1080p with draft-to-video within 7 days.
 
 **Is this an official Kling SDK?** No. It is a client for Muapi's Kling endpoints.
 

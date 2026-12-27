@@ -92,3 +92,14 @@ def test_kling_45_validates_duration_and_resolution():
 def test_kling_45_image_to_video_rejects_end_frame_only():
     with pytest.raises(ValueError):
         Kling45API(api_key="k").image_to_video(end_image_url="https://x/b.jpg")
+
+
+def test_kling_45_reference_to_video_payload():
+    with mock.patch("kling_api.requests.post", return_value=_resp({"request_id": "r6"})) as p:
+        Kling45API(api_key="k").reference_to_video("@Image1 waves", images_list=["https://x/a.jpg"])
+    assert p.call_args[0][0].endswith("/kling-4.5-reference-to-video")
+    assert p.call_args[1]["json"] == {"prompt": "@Image1 waves", "images_list": ["https://x/a.jpg"],
+                                      "duration": 10, "resolution": "1080p", "aspect_ratio": "auto"}
+    for bad in ([], ["https://x/a.jpg"] * 10):
+        with pytest.raises(ValueError):
+            Kling45API(api_key="k").reference_to_video("x", images_list=bad)

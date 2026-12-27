@@ -1,6 +1,6 @@
 """Python clients for Kling video endpoints on Muapi.
 
-`Kling45API` targets the live Kling 4.5 Preview endpoints (text, image and draft to video).
+`Kling45API` targets the live Kling 4.5 Preview endpoints (text, image, reference and draft to video).
 `KlingAPI` targets the Kling 4.0 family (text, keyframe and reference to video); slugs are
 built as "<KLING_MODEL>-text-to-video" etc.
 """
@@ -95,7 +95,8 @@ class KlingAPI:
 
 
 class Kling45API(KlingAPI):
-    """Kling 4.5 Preview: kling-4.5-text-to-video, kling-4.5-image-to-video, kling-4.5-draft-to-video.
+    """Kling 4.5 Preview: kling-4.5-text-to-video, kling-4.5-image-to-video,
+    kling-4.5-reference-to-video, kling-4.5-draft-to-video.
 
     Pricing per output second: $0.066 at 480p (Draft Mode), $0.246 at 1080p. Duration is 3-45 seconds.
     """
@@ -122,8 +123,17 @@ class Kling45API(KlingAPI):
             prompt, start_image_url=start_image_url, end_image_url=end_image_url,
             duration=duration, resolution=resolution))
 
+    def reference_to_video(self, prompt: str, *, images_list: list, duration: int = 10,  # type: ignore[override]
+                           resolution: str = "1080p", aspect_ratio: str = "auto") -> Dict[str, Any]:
+        """Keep characters, products or settings from 1-9 reference images. In the prompt use @Image1, @Image2, ..."""
+        if not 1 <= len(images_list or []) <= 9:
+            raise ValueError("images_list needs 1 to 9 reference image URLs.")
+        self._check(duration, resolution)
+        return self._submit("kling-4.5-reference-to-video", self._payload(
+            prompt, images_list=list(images_list), duration=duration, resolution=resolution, aspect_ratio=aspect_ratio))
+
     def draft_to_video(self, draft_request_id: str) -> Dict[str, Any]:
-        """Convert a completed 480p draft (its request_id, from your account, under 14 days old) to 1080p.
+        """Convert a completed 480p draft (its request_id, from your account, under 7 days old) to 1080p.
         Billed at $0.246 per second of the draft's duration."""
         r = requests.post(f"{self.base_url}/kling-4.5-draft-to-video", json={"request_id": draft_request_id},
                           headers=self.headers, timeout=60)
