@@ -8,6 +8,7 @@
 
 ## Related Projects
 
+- [Kling 4.5 API on Hugging Face](https://huggingface.co/Muapi/Kling-4.5-API) — model card, pricing and OpenAPI file
 - [Kling-4.0-Flash-API](https://github.com/Anil-matcha/Kling-4.0-Flash-API): Python SDK and examples for the live Kling 4.0 and Kling 4.0 Flash endpoints.
 - [Kling-Video-API](https://github.com/Anil-matcha/Kling-Video-API): Kling video generation examples on Muapi.
 - [Open-Generative-AI](https://github.com/Anil-matcha/Open-Generative-AI): open-source studio and model hub for generative image and video.
