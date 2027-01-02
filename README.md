@@ -6,6 +6,17 @@
 
 > **Status: Kling 4.5 Preview is live on [Muapi](https://muapi.ai)** with four endpoints: text-to-video, image-to-video, reference-to-video and draft-to-video. Videos run 3 to 45 seconds at 1080p, with a cheaper 480p Draft Mode you can convert to 1080p within 7 days. Kling 4.5 is a preview model, so limits and pricing may change; check [muapi.ai/kling-4.5](https://muapi.ai/kling-4.5). The Kling 4.0 endpoints are still supported by this client.
 
+<!-- packages:start -->
+## 📦 Install
+
+| Model | Use | Install |
+| --- | --- | --- |
+| Kling 4.5 | JavaScript / TypeScript | [`npm install kling-4.5-api`](https://www.npmjs.com/package/kling-4.5-api) |
+| Kling 4.5 | n8n | community node [`n8n-nodes-kling-4.5-api`](https://www.npmjs.com/package/n8n-nodes-kling-4.5-api) |
+
+These call MuAPI's hosted API, which needs a [key](https://muapi.ai/access-keys); every run is billed.
+<!-- packages:end -->
+
 ## Related Projects
 
 - [Kling 4.5 API on Hugging Face](https://huggingface.co/Muapi/Kling-4.5-API) — model card, pricing and OpenAPI file
